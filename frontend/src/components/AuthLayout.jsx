@@ -22,7 +22,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
             </div>
           </div>
           <h2 className="mt-4 max-w-md text-4xl font-semibold leading-[1.05]">
-            Scan a room.<br />Count what's in it.
+            Know your space<br />to the chair.
           </h2>
           <ul className="mt-6 max-w-md space-y-2.5 text-[15px] text-[#b8c7d3]">
             {POINTS.map((p) => (
