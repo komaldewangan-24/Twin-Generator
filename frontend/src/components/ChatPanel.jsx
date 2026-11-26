@@ -18,6 +18,7 @@ export default function ChatPanel({ projectId, detections, onShow3D }) {
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
   const recog = useRef(null)
+  const latestSend = useRef(null)
   const end = useRef(null)
   const SR = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
 
@@ -41,13 +42,15 @@ export default function ChatPanel({ projectId, detections, onShow3D }) {
     }
   }
 
+  useEffect(() => { latestSend.current = send })
+
   const toggleVoice = () => {
     if (!SR) return
     if (listening) return recog.current?.stop()
     const rec = new SR()
-    rec.lang = 'en-US'
+    rec.lang = navigator.language || 'en-US'
     rec.interimResults = false
-    rec.onresult = (e) => { const t = e.results[0][0].transcript; setInput(t); send(t) }
+    rec.onresult = (e) => { const t = e.results[0][0].transcript; setInput(t); latestSend.current?.(t) }
     rec.onend = () => setListening(false)
     rec.onerror = () => setListening(false)
     rec.start()

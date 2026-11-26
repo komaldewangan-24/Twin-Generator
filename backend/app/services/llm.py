@@ -71,7 +71,10 @@ def _gemini(system: str, prompt: str) -> str:
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=settings.LLM_API_KEY or settings.GEMINI_API_KEY)
+    client = genai.Client(
+        api_key=settings.LLM_API_KEY or settings.GEMINI_API_KEY,
+        http_options=types.HttpOptions(timeout=int(TIMEOUT_S * 1000)),
+    )
     response = client.models.generate_content(
         model=settings.LLM_MODEL or settings.GEMINI_MODEL,
         contents=prompt,

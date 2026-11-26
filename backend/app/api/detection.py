@@ -1,6 +1,6 @@
 import json
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -28,8 +28,8 @@ def get_objects(
 @router.get("/{project_id}/analytics")
 def get_analytics(
     project_id: str,
-    room_width_m: float | None = None,
-    room_height_m: float | None = None,
+    room_width_m: float | None = Query(None, gt=0, le=1000),
+    room_height_m: float | None = Query(None, gt=0, le=1000),
     user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

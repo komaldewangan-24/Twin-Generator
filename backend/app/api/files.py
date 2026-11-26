@@ -6,7 +6,7 @@ viewer's download, so the client first asks for a short-lived "file token"
 for files the user owns, and it expires after 30 minutes.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -27,7 +27,7 @@ SPLAT_SUFFIXES = {".ply", ".splat", ".spz"}
 
 @router.post("/files/token")
 def create_file_token(user_id: str = Depends(get_current_user)):
-    exp = datetime.utcnow() + timedelta(minutes=FILE_TOKEN_MINUTES)
+    exp = datetime.now(timezone.utc) + timedelta(minutes=FILE_TOKEN_MINUTES)
     token = jwt.encode(
         {"sub": user_id, "scope": "files", "exp": exp},
         settings.JWT_SECRET_KEY,

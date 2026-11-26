@@ -36,6 +36,8 @@ async def lifespan(_app: FastAPI):
     # Create tables on startup (dev convenience — use Alembic for prod)
     Base.metadata.create_all(engine)
     _fail_interrupted_projects()
+    if settings.JWT_SECRET_KEY == "dev-only-secret":
+        logger.warning("JWT_SECRET_KEY is not set, so tokens are signed with a public development key. Set it in backend/.env.")
     yield
 
 

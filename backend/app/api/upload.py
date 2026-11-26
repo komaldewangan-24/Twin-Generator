@@ -160,6 +160,8 @@ def upload_splat(
     """Attach a pre-trained gaussian splat (.ply/.splat) produced by the
     external training stage (Colab / Luma export)."""
     project = _get_project_or_404(project_id, user_id, db)
+    if project.status in PROCESSING_STATUSES:
+        raise HTTPException(status_code=409, detail="This scan is still processing. Wait for it to finish.")
 
     ext = Path(file.filename or "").suffix.lower()
     if ext not in (".ply", ".splat", ".spz"):

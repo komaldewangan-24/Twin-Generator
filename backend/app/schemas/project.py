@@ -1,16 +1,21 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 
 from app.models.project import ProjectStatus
 
 
+# Trimmed, 1 to 120 characters (the same limit the dashboard input uses).
+ProjectName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+
+
 class ProjectCreate(BaseModel):
-    name: str
+    name: ProjectName
 
 
 class ProjectUpdate(BaseModel):
-    name: str | None = None
+    name: ProjectName | None = None
 
 
 class ProjectResponse(BaseModel):

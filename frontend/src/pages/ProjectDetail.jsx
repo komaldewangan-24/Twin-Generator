@@ -69,13 +69,15 @@ export default function ProjectDetail() {
     })
   }, [fetchProject, fetchData])
 
-  objectsRef.current = objects
+  useEffect(() => { objectsRef.current = objects }, [objects])
   const status = project?.status
   useEffect(() => {
     if (!PROCESSING.includes(status)) return
+    let failures = 0
     const timer = setInterval(async () => {
       try {
         const { data } = await api.get(`/projects/${id}/status`)
+        failures = 0
         setProgress(data.progress)
         setProject((prev) => ({ ...prev, status: data.status, error_message: data.error_message, frame_count: data.frame_count }))
         if (data.status === 'TRAINING_3D' && data.has_detections && !objectsRef.current) {
@@ -90,7 +92,8 @@ export default function ProjectDetail() {
           clearInterval(timer)
         }
       } catch {
-        clearInterval(timer)
+        // a dropped connection should not freeze the page: keep trying, give up after about 30 s
+        if (++failures >= 12) clearInterval(timer)
       }
     }, 2500)
     return () => clearInterval(timer)

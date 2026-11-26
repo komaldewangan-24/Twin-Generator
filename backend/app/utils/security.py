@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -22,7 +22,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_access_token(user_id: str) -> str:
-    exp = datetime.utcnow() + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
+    exp = datetime.now(timezone.utc) + timedelta(minutes=settings.JWT_EXPIRE_MINUTES)
     return jwt.encode(
         {"sub": user_id, "exp": exp},
         settings.JWT_SECRET_KEY,
@@ -37,6 +37,8 @@ def _decode_token(token: str) -> str | None:
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],
         )
+        if payload.get("scope"):
+            return None  # a scoped token (like a file link, which sits in URLs) is not a login
         return payload.get("sub")
     except JWTError:
         return None

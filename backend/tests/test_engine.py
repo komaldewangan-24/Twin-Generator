@@ -111,8 +111,19 @@ def test_extractor_keeps_short_side_720_for_portrait_and_landscape(tmp_path):
 
 def _fake_brush(tmp_path, body: str):
     """A stand-in trainer: a small Python script that behaves like Brush's command line."""
+    import os
+    import sys
+
+    code = "import sys, pathlib\nargs = sys.argv\n" + body
+    if os.name == "nt":
+        # Windows cannot run a #! script, so write the Python file and a .cmd that launches it.
+        script = tmp_path / "brush_app.py"
+        script.write_text(code)
+        launcher = tmp_path / "brush_app.cmd"
+        launcher.write_text(f'@echo off\r\n"{sys.executable}" "{script}" %*\r\n')
+        return str(launcher)
     script = tmp_path / "brush_app"
-    script.write_text("#!/usr/bin/env python3\nimport sys, pathlib\nargs = sys.argv\n" + body)
+    script.write_text("#!/usr/bin/env python3\n" + code)
     script.chmod(0o755)
     return str(script)
 
