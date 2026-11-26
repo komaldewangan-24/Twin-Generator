@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Corners, Spinner } from '../ui'
+import { Spinner } from '../ui'
 import { apiErrorMessage } from '../../lib/api'
 import { useAuthStore } from '../../stores/authStore'
 
-export function SignInCard({ flat = false }) {
+/** A one-row sign-in: email, password and the button side by side (stacked on a phone). */
+export function InlineSignIn() {
   const login = useAuthStore((s) => s.login)
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
@@ -27,29 +28,21 @@ export function SignInCard({ flat = false }) {
   }
 
   return (
-    <div className={flat ? 'relative' : 'sheet p-7 shadow-[8px_8px_0_var(--color-ink)] sm:p-8'}>
-      {!flat && <Corners className="text-ink/30" />}
+    <form onSubmit={submit} className="max-w-xl">
       <p className="label !text-flag-ink">Welcome back</p>
-      <h2 className="mt-1.5 text-3xl font-semibold">Sign in</h2>
-      <form onSubmit={submit} className="mt-5 space-y-3.5">
-        <label className="block">
-          <span className="label">Email</span>
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field mt-1.5" placeholder="you@business.com" />
-        </label>
-        <label className="block">
-          <span className="label">Password</span>
-          <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field mt-1.5" />
-        </label>
-        {error && <p role="alert" className="rounded-[3px] border border-fail/40 bg-fail-soft px-3 py-2 text-sm text-fail">{error}</p>}
-        <button type="submit" disabled={loading} className="btn btn-flag w-full py-3">
+      <div className="mt-2 grid gap-2.5 sm:grid-cols-[1fr_1fr_auto]">
+        <input type="email" required aria-label="Email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="field" placeholder="you@business.com" />
+        <input type="password" required aria-label="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="field" placeholder="Password" />
+        <button type="submit" disabled={loading} className="btn btn-flag px-6 py-3">
           {loading ? <><Spinner className="h-4 w-4" /> Signing in</> : 'Sign in'}
         </button>
-      </form>
-      <p className="mt-5 border-t border-dashed border-rule-strong pt-4 text-sm text-graphite">
+      </div>
+      {error && <p role="alert" className="mt-2.5 rounded-[3px] border border-fail/40 bg-fail-soft px-3 py-2 text-sm text-fail">{error}</p>}
+      <p className="mt-3 text-sm text-graphite">
         New here?{' '}
-        <Link to="/signup" className="font-semibold text-ink underline decoration-flag decoration-2 underline-offset-4">Create an account</Link>
+        <Link to="/signup" className="font-semibold text-ink underline decoration-flag decoration-2 underline-offset-4">Create your first scan</Link>
       </p>
-    </div>
+    </form>
   )
 }
 
@@ -60,5 +53,3 @@ export function ScanLine() {
     </div>
   )
 }
-
-/* -------------------------------------------------------------------------- A: sign in on the page */

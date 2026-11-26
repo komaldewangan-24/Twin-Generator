@@ -1,40 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MiniOrbit } from '../components/landing/Drawings'
 import Hero from '../components/landing/Hero'
+import Reveal from '../components/landing/Reveal'
+import Showcase from '../components/landing/Showcase'
 import { Corners, Logo } from '../components/ui'
 import { useAuthStore } from '../stores/authStore'
 
 /* -------------------------------------------------------------------------- helpers */
-
-/** Fades a block in the first time it scrolls into view. Visible by default if IntersectionObserver is missing. */
-function Reveal({ children, delay = 0, className = '' }) {
-  const ref = useRef(null)
-  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined')
-  useEffect(() => {
-    if (seen || !ref.current) return undefined
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setSeen(true)
-          io.disconnect()
-        }
-      },
-      { threshold: 0.15 },
-    )
-    io.observe(ref.current)
-    return () => io.disconnect()
-  }, [seen])
-  return (
-    <div
-      ref={ref}
-      className={`transition duration-700 ease-out ${seen ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  )
-}
 
 function SectionHead({ label, title, children }) {
   return (
@@ -109,9 +81,10 @@ export default function Landing() {
 
       <main>
         <Hero />
+        <Showcase />
 
         {/* ------------------------------------------------------------ audience strip */}
-        <section aria-label="Who it is for" className="mt-6 border-y border-ink bg-ink text-paper">
+        <section aria-label="Who it is for" className="border-y border-ink bg-ink text-paper">
           <div className="mx-auto grid max-w-6xl gap-px px-4 sm:px-6 md:grid-cols-4">
             {AUDIENCES.map(([who, line], i) => (
               <div key={who} className={`py-7 md:px-6 ${i === 0 ? 'md:pl-0' : 'md:border-l md:border-viewport-line'} ${i ? 'border-t border-viewport-line md:border-t-0' : ''}`}>
